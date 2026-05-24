@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI | Condensed Valuation Terminal</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #24292f;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    body { 
+      background: var(--bg); 
+      color: var(--text); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      min-height: 100vh; 
+      padding: 15px;
+    }
+
+    /* Compact Auth Card */
+    .auth-card {
+      width: 100%;
+      max-width: 340px; /* Reduced width */
+      padding: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .auth-card h2 { font-size: 1.4rem; margin-bottom: 8px; font-weight: 700; }
+    .auth-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    /* Main Terminal Layout */
+    .terminal {
+      width: 100%;
+      max-width: 980px; /* More compact container */
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .terminal-nav {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+    }
+
+    .terminal-grid { 
+      display: grid; 
+      grid-template-columns: 1fr 320px; /* Tight sidebar */
+    }
+
+    @media (max-width: 850px) { .terminal-grid { grid-template-columns: 1fr; } }
+
+    /* Forms & Inputs */
+    .p-main { padding: 25px; }
+    .p-side { padding: 25px; background: var(--accent-soft); border-left: 1px solid var(--border); }
+
+    .sec-tag { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 1px; margin-bottom: 15px; display: block; }
+    
+    .field-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+
+    input, select {
+      width: 100%; 
+      padding: 8px 12px; 
+      background: var(--bg); 
+      border: 1px solid var(--border);
+      border-radius: 6px; 
+      color: var(--text); 
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    /* Metrics List */
+    .metrics-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .m-item { 
+      background: var(--bg); 
+      padding: 10px; 
+      border-radius: 8px; 
+      border: 1px solid var(--border);
+    }
+    .m-head { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; margin-bottom: 8px; }
+
+    input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; height: 4px; }
+    input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--border); }
+    input[type=range]::-webkit-slider-thumb { 
+      -webkit-appearance: none; height: 12px; width: 12px; background: var(--accent); border-radius: 50%; margin-top: -4.5px; 
+    }
+
+    /* Prediction Result */
+    .btn-action {
+      width: 100%; padding: 12px; background: var(--accent); color: white;
+      border: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-logout { background: transparent; border: 1px solid #da3633; color: #da3633; padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; cursor: pointer; }
+
+    .result-area { text-align: center; margin-top: 30px; border-top: 1px solid var(--border); padding-top: 25px; }
+    .price-val { font-size: 2.2rem; font-weight: 800; color: var(--text); margin-top: 5px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <div id="authScreen" class="auth-card">
+    <h2>Terminal</h2>
+    <p>Secure Node Authentication</p>
+    <div style="margin-bottom: 15px;"><input id="email" type="email" placeholder="Email"></div>
+    <div style="margin-bottom: 20px;"><input id="password" type="password" placeholder="Password"></div>
+    <button onclick="handleAuth('login')" class="btn-action">Log In</button>
+    <p style="margin-top: 15px; font-size: 0.75rem;">Request credentials at <span style="color: var(--accent); cursor: pointer;" onclick="showReg()">Admin Console</span></p>
+  </div>
+
+  <div id="registerScreen" class="auth-card hidden">
+    <h2>Access Request</h2>
+    <p>Create local terminal node</p>
+    <div style="margin-bottom: 15px;"><input type="email" placeholder="Email"></div>
+    <div style="margin-bottom: 20px;"><input type="password" placeholder="Password"></div>
+    <button onclick="handleAuth('register')" class="btn-action" style="background: #238636;">Register</button>
+    <p style="margin-top: 15px; font-size: 0.75rem;"><span style="color: var(--accent); cursor: pointer;" onclick="showLogin()">Back to Login</span></p>
+  </div>
+
+  <div id="mainApp" class="terminal hidden">
+    <nav class="terminal-nav">
+      <div style="font-weight: 800; font-size: 0.9rem;">AI-Based House Price Prediction <span style="color: var(--accent);">V.1</span></div>
+      <div style="display: flex; gap: 10px;">
+        <button onclick="toggleTheme()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size: 0.8rem;">Toggle Theme</button>
+        <button class="btn-logout" onclick="handleAuth('logout')">Exit</button>
+      </div>
+    </nav>
+
+    <div class="terminal-grid">
+      <div class="p-main">
+        <span class="sec-tag">01. Dimensions & Zoning</span>
+        <div style="margin-bottom: 15px;">
+          <select id="location">
+            <option value="" disabled selected>Density Zone...</option>
+            <option value="Urban">Urban</option>
+            <option value="Suburban">Suburban</option>
+            <option value="Rural">Rural</option>
+          </select>
+        </div>
+        
+        <div class="field-row">
+          <div class="field"><label>Area</label><input id="area" type="number" placeholder="SqFt"></div>
+          <div class="field"><label>BHK</label><input id="bedrooms" type="number" placeholder="Qty"></div>
+          <div class="field"><label>Bath</label><input id="bathrooms" type="number" placeholder="Qty"></div>
+          <div class="field"><label>Age</label><input id="age" type="number" placeholder="Yrs"></div>
+        </div>
+
+        <span class="sec-tag" style="margin-top: 10px;">02. Environmental Metrics</span>
+        <div class="metrics-list">
+          <div class="m-item">
+            <div class="m-head"><span>Education</span><span id="ev">5</span></div>
+            <input id="education_score" type="range" min="1" max="10" value="5" oninput="uVal('ev', this.value)">
+          </div>
+          <div class="m-item">
+            <div class="m-head"><span>Healthcare</span><span id="hv">5</span></div>
+            <input id="healthcare_score" type="range" min="1" max="10" value="5" oninput="uVal('hv', this.value)">
+          </div>
+          <div class="m-item">
+            <div class="m-head"><span>Transport</span><span id="tv">5</span></div>
+            <input id="transport_score" type="range" min="1" max="10" value="5" oninput="uVal('tv', this.value)">
+          </div>
+          <div class="m-item">
+            <div class="m-head"><span>Security</span><span id="sv">5</span></div>
+            <input id="govt_security_score" type="range" min="1" max="10" value="5" oninput="uVal('sv', this.value)">
+          </div>
+          <input id="shopping_score" type="hidden" value="5">
+          <input id="employment_score" type="hidden" value="5">
+          <input id="infrastructure_score" type="hidden" value="5">
+        </div>
+      </div>
+
+      <div class="p-side">
+        <span class="sec-tag">Intelligence Output</span>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 25px;">Model calculates pricing based on neighborhood variables and property spec.</p>
+        
+        <button onclick="predictPrice()" class="btn-action">Run Projection</button>
+
+        <div id="result" class="result-area hidden">
+          <span class="sec-tag" style="color: var(--text-muted);">Est. Valuation</span>
+          <div id="price" class="price-val">₹0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function uVal(id, v) { document.getElementById(id).innerText = v; }
+    function showReg() { authScreen.classList.add('hidden'); registerScreen.classList.remove('hidden'); }
+    function showLogin() { registerScreen.classList.add('hidden'); authScreen.classList.remove('hidden'); }
+
+    function handleAuth(action) {
+      if(action === 'login' || action === 'register') {
+        sessionStorage.setItem('loggedIn', 'true');
+        authScreen.classList.add('hidden');
+        registerScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+      } else {
+        sessionStorage.removeItem('loggedIn');
+        location.reload();
+      }
+    }
+
+    window.onload = () => {
+      if(sessionStorage.getItem('loggedIn') === 'true') {
+        authScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+      }
+    };
+
+    function toggleTheme() {
+      const b = document.body;
+      const isDark = b.getAttribute('data-theme') === 'dark';
+      b.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    }
+
+    async function predictPrice() {
+      if(!locationSelect.value && !document.getElementById('location').value) { alert("Select Zone"); return; }
+      
+      const data = {
+        area: +area.value, bedrooms: +bedrooms.value, bathrooms: +bathrooms.value, age: +age.value,
+        location: document.getElementById('location').value,
+        education_score: +education_score.value, healthcare_score: +healthcare_score.value,
+        shopping_score: +shopping_score.value, transport_score: +transport_score.value,
+        employment_score: +employment_score.value, govt_security_score: +govt_security_score.value,
+        infrastructure_score: +infrastructure_score.value
+      };
+
+      try {
+        const res = await fetch("http://127.0.0.1:5000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        const out = await res.json();
+        result.classList.remove("hidden");
+        price.innerText = "₹ " + Math.round(out.predicted_price).toLocaleString();
+      } catch (e) { alert("Connection Error"); }
+    }
+  </script>
+</body>
+</html>
